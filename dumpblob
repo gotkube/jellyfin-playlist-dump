@@ -1,0 +1,25 @@
+#!/bin/bash
+# Usage: dumpblob "Playlist Name' playlist_output.json
+
+DB="./library.db"
+PLAYLIST_NAME="$1"
+OUTPUT_JSON="$2"
+
+OLDPATHROOT="/data/volumes/Music"
+NEWPATHROOT="/data/hive/media/music"
+
+
+echo -n " - Dumping Data blob for playlist '${PLAYLIST_NAME}'..." 
+
+# Dump the Data column for the playlist to a file
+sqlite3 ${DB} "SELECT data FROM TypedBaseItems WHERE name='${PLAYLIST_NAME}';" > ${OUTPUT_JSON} || exit 1
+echo "OK"
+
+echo -n " - Changing file path root from '${OLDPATHROOT}' to '${NEWPATHROOT}'... "
+sed -i "s|${OLDPATHROOT}|${NEWPATHROOT}|g" "${OUTPUT_JSON}" || exit 1
+echo "OK"
+echo " <!!!> Place '${OUTPUT_JSON}' at 'jellyfin/data/' and run:"
+echo ""
+echo "  'restoreblob \"${PLAYLIST_NAME}\" ./${OUTPUT_JSON}'"
+
+

@@ -1,0 +1,15 @@
+#!/bin/bash
+# Usage: restoreblob "Playlist Name' playlist_output.json
+
+DB="./library.db"
+
+PLAYLIST_NAME="$1"
+INPUT_JSON="$2"
+
+
+echo -n " - Restoring Data blob for playlist '${PLAYLIST_NAME}' from '${INPUT_JSON}'..." 
+
+sqlite3 ${DB} "UPDATE TypedBaseItems SET data = readfile('${INPUT_JSON}') WHERE name='${PLAYLIST_NAME}';" || exit 1
+echo "OK"
+
+echo " <!!!> Restart Jellyfin to apply changes."
